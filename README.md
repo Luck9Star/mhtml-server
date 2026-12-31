@@ -1,3 +1,19 @@
+> **迁移说明 / Migration notice**
+>
+> 本项目已迁移到 [Luck9Star/mhtml](https://github.com/Luck9Star/mhtml)，本仓库不再维护。下载地址：[v0.8.0-l9s.1](https://github.com/Luck9Star/mhtml/releases/tag/v0.8.0-l9s.1)。
+>
+> - 启动命令从 `mhtml-server …` 改为 `mhtml serve …`。命令行参数和环境变量不变（新版仍接受 `--cache-dir` / `MHTML_CACHE_DIR`，但会忽略它）。
+> - HTTP API 兼容，Dify 等调用方不用改配置。兼容性测试的 85 个用例中没有不兼容的情况，只有版本查询接口和错误详情的文字有差异。
+> - 注意：新程序的文件名也是 `mhtml`。如果在同一台机器上同时安装 [上游 doggy8088/mhtml](https://github.com/doggy8088/mhtml)，两者会冲突。
+> - 旧版本仍可下载：包括 [v0.1.0](https://github.com/Luck9Star/mhtml-server/releases/tag/v0.1.0) 和 [v0.1.2](https://github.com/Luck9Star/mhtml-server/releases/tag/v0.1.2) 发布包，以及对应的 [Go 模块标签](https://github.com/Luck9Star/mhtml-server/tags)。
+>
+> This project has moved to [Luck9Star/mhtml](https://github.com/Luck9Star/mhtml), and this repository is no longer maintained. Download: [v0.8.0-l9s.1](https://github.com/Luck9Star/mhtml/releases/tag/v0.8.0-l9s.1).
+>
+> - The start command changes from `mhtml-server …` to `mhtml serve …`. Flags and environment variables remain the same (the new version still accepts `--cache-dir` / `MHTML_CACHE_DIR`, but ignores it).
+> - The HTTP API is compatible, so callers such as Dify do not need to change their configuration. A compatibility test found no incompatible cases out of 85; the only differences were in the version endpoint and the wording of error details.
+> - Warning: the new binary is also named `mhtml`, which conflicts with [upstream doggy8088/mhtml](https://github.com/doggy8088/mhtml) if both are installed on the same machine.
+> - Old versions remain available: the [v0.1.0](https://github.com/Luck9Star/mhtml-server/releases/tag/v0.1.0) and [v0.1.2](https://github.com/Luck9Star/mhtml-server/releases/tag/v0.1.2) releases, and the corresponding [Go module tags](https://github.com/Luck9Star/mhtml-server/tags).
+
 # mhtml-server
 
 HTTP server wrapper for [mhtml](https://github.com/doggy8088/mhtml) — converts Markdown into self-contained, offline-ready HTML pages.
