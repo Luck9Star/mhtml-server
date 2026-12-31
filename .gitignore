@@ -1,0 +1,21 @@
+# Build outputs
+/bin/
+/dist/
+mhtml-server
+mhtml-server.exe
+
+# Downloaded / embedded mhtml binaries (fetched at build time by scripts/fetch-mhtml.sh)
+internal/mhtmlbin/bins/*.gz
+internal/mhtmlbin/bins/*.exe
+internal/mhtmlbin/bins/mhtml-*
+
+# Go test & coverage
+*.test
+*.out
+coverage.txt
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

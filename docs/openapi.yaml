@@ -1,0 +1,413 @@
+openapi: 3.1.0
+info:
+  title: mhtml HTTP server API
+  version: 0.1.0-draft
+  summary: 把 Markdown 转成单文件 HTML 的 HTTP 接口（草案）
+  description: |
+    草案，尚未实现。服务端调用 mhtml（固定 --no-config --no-unsafe-html）渲染。
+    路径前缀 /v1 表示 API 主版本；同一主版本内只做兼容性增加。
+    错误一律返回 application/problem+json（RFC 9457）。
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://127.0.0.1:8080
+    description: 默认只监听本机
+tags:
+  - name: render
+    description: 渲染
+  - name: meta
+    description: 主题与版本
+  - name: health
+    description: 健康检查
+security:
+  - {}
+  - bearerAuth: []
+paths:
+  /v1/render:
+    post:
+      tags: [render]
+      operationId: render
+      summary: Markdown 转单文件 HTML
+      description: |
+        支持三种请求体：application/json、multipart/form-data、text/markdown（参数放查询字符串）。
+        响应默认是 text/html；output=json 时返回 JSON 包装。
+      parameters:
+        - $ref: '#/components/parameters/QueryTheme'
+        - $ref: '#/components/parameters/QueryToc'
+        - $ref: '#/components/parameters/QueryTocTitle'
+        - $ref: '#/components/parameters/QueryLang'
+        - $ref: '#/components/parameters/QueryMermaid'
+        - $ref: '#/components/parameters/QueryMath'
+        - $ref: '#/components/parameters/QueryHighlight'
+        - $ref: '#/components/parameters/QueryEnhance'
+        - $ref: '#/components/parameters/QueryTitle'
+        - $ref: '#/components/parameters/QueryOutput'
+        - $ref: '#/components/parameters/QueryFilename'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenderJsonRequest'
+            examples:
+              basic:
+                value:
+                  markdown: "# 标题\n\n正文"
+                  options:
+                    theme: enterprise
+                    toc: true
+                    toc_title: 目录
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RenderMultipartRequest'
+            encoding:
+              options:
+                contentType: application/json
+          text/markdown:
+            schema:
+              type: string
+              description: Markdown 原文（UTF-8）
+          text/plain:
+            schema:
+              type: string
+      responses:
+        '200':
+          description: 渲染成功
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+            Content-Disposition:
+              schema:
+                type: string
+              description: 传了 filename 时为 attachment
+            Deprecation:
+              $ref: '#/components/headers/Deprecation'
+            Sunset:
+              $ref: '#/components/headers/Sunset'
+          content:
+            text/html:
+              schema:
+                type: string
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenderJsonResponse'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+        '504': { $ref: '#/components/responses/Timeout' }
+  /v1/themes:
+    get:
+      tags: [meta]
+      operationId: listThemes
+      description: 列出内置主题和服务端登记的外置主题。
+      summary: 列出可用主题
+      responses:
+        '200':
+          description: 主题列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [themes]
+                properties:
+                  themes:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ThemeInfo'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /v1/version:
+    get:
+      tags: [meta]
+      operationId: getVersion
+      description: 返回服务版本、API 版本、所用 mhtml 版本及其 SHA-256。
+      summary: 服务版本与所用 mhtml 版本
+      responses:
+        '200':
+          description: 版本信息
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [server_version, api_version, mhtml_version]
+                properties:
+                  server_version: { type: string, examples: ["0.1.0"] }
+                  api_version: { type: string, examples: ["v1"] }
+                  mhtml_version: { type: string, examples: ["0.8.0"] }
+                  mhtml_sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /healthz:
+    get:
+      tags: [health]
+      operationId: healthz
+      security: []
+      description: 进程活着就返回 200。
+      summary: 存活检查
+      responses:
+        '200':
+          description: 进程存活
+          content:
+            text/plain:
+              schema: { type: string, examples: ["ok"] }
+        '405':
+          description: 方法不对
+  /readyz:
+    get:
+      tags: [health]
+      operationId: readyz
+      security: []
+      description: mhtml 可用且版本匹配、主题目录可读才返回 200。
+      summary: 就绪检查（mhtml 可用且版本匹配、主题目录可读）
+      responses:
+        '200':
+          description: 就绪
+          content:
+            text/plain:
+              schema: { type: string, examples: ["ok"] }
+        '405':
+          description: 方法不对
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: 可选；只有配置了令牌时才要求
+  headers:
+    XRequestId:
+      schema: { type: string }
+      description: 请求编号，便于查日志
+    RetryAfter:
+      schema: { type: integer }
+      description: 建议多少秒后重试
+    Deprecation:
+      schema: { type: string }
+      description: 接口废弃时返回（RFC 9745）
+    Sunset:
+      schema: { type: string }
+      description: 接口停止服务的时间（RFC 8594）
+  parameters:
+    QueryTheme:
+      name: theme
+      in: query
+      description: 仅用于 text/markdown 请求；JSON 和 multipart 请求里的同名参数优先
+      schema: { $ref: '#/components/schemas/ThemeName' }
+    QueryToc:
+      name: toc
+      in: query
+      schema: { type: boolean, default: false }
+    QueryTocTitle:
+      name: toc_title
+      in: query
+      schema: { type: string, maxLength: 100, default: Contents }
+    QueryLang:
+      name: lang
+      in: query
+      schema: { $ref: '#/components/schemas/Lang' }
+    QueryMermaid:
+      name: mermaid
+      in: query
+      schema: { $ref: '#/components/schemas/Mermaid' }
+    QueryMath:
+      name: math
+      in: query
+      schema: { type: boolean, default: true }
+    QueryHighlight:
+      name: highlight
+      in: query
+      schema: { type: boolean, default: true }
+    QueryEnhance:
+      name: enhance
+      in: query
+      schema: { type: boolean, default: true }
+    QueryTitle:
+      name: title
+      in: query
+      schema: { type: string, maxLength: 300 }
+    QueryOutput:
+      name: output
+      in: query
+      schema: { $ref: '#/components/schemas/Output' }
+    QueryFilename:
+      name: filename
+      in: query
+      schema: { type: string, maxLength: 200 }
+  schemas:
+    ThemeName:
+      type: string
+      pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$'
+      description: 内置主题名或服务端登记的外置主题名；不接受路径
+      examples: [enterprise]
+    Lang:
+      type: string
+      pattern: '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$'
+      examples: [zh-CN]
+    Mermaid:
+      type: string
+      enum: [auto, "true", "false"]
+      default: auto
+      description: false 时不嵌入 Mermaid 渲染器（页面小约 2 MB）
+    Output:
+      type: string
+      enum: [html, json]
+      default: html
+    ThemeCss:
+      type: string
+      maxLength: 262144
+      description: 内联 CSS。只允许 CSS；含 <、@import、非 data:image 的 url() 等会被拒绝（422）
+    RenderOptions:
+      type: object
+      additionalProperties: false
+      properties:
+        theme: { $ref: '#/components/schemas/ThemeName' }
+        theme_css: { $ref: '#/components/schemas/ThemeCss' }
+        toc: { type: boolean, default: false }
+        toc_title: { type: string, maxLength: 100, default: Contents }
+        lang: { $ref: '#/components/schemas/Lang' }
+        mermaid: { $ref: '#/components/schemas/Mermaid' }
+        math: { type: boolean, default: true }
+        highlight: { type: boolean, default: true }
+        enhance: { type: boolean, default: true }
+        title: { type: string, maxLength: 300 }
+        output: { $ref: '#/components/schemas/Output' }
+        filename: { type: string, maxLength: 200 }
+    RenderJsonRequest:
+      type: object
+      additionalProperties: false
+      required: [markdown]
+      properties:
+        markdown:
+          type: string
+          description: Markdown 原文，默认最多 2 MiB
+        options:
+          $ref: '#/components/schemas/RenderOptions'
+    RenderMultipartRequest:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+          description: .md 文件（UTF-8）
+        options:
+          $ref: '#/components/schemas/RenderOptions'
+          description: JSON 字段；也可以把各参数作为单独的表单字段传
+        theme_css:
+          type: string
+          format: binary
+          description: 可选的 CSS 文件，规则同 theme_css
+        theme: { $ref: '#/components/schemas/ThemeName' }
+        toc: { type: boolean }
+        toc_title: { type: string }
+        lang: { $ref: '#/components/schemas/Lang' }
+        mermaid: { $ref: '#/components/schemas/Mermaid' }
+        math: { type: boolean }
+        output: { $ref: '#/components/schemas/Output' }
+    Warning:
+      type: object
+      required: [message]
+      properties:
+        line: { type: integer }
+        message: { type: string }
+    RenderJsonResponse:
+      type: object
+      required: [html, warnings, meta]
+      properties:
+        html: { type: string }
+        warnings:
+          type: array
+          items: { $ref: '#/components/schemas/Warning' }
+        meta:
+          type: object
+          properties:
+            theme: { type: string }
+            mhtml_version: { type: string }
+            bytes: { type: integer }
+            mermaid_embedded: { type: boolean }
+    ThemeInfo:
+      type: object
+      required: [name, source]
+      properties:
+        name: { type: string }
+        source:
+          type: string
+          enum: [builtin, registered]
+        description: { type: string }
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details
+      required: [title, status]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          default: about:blank
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string, format: uri-reference }
+        request_id: { type: string }
+        errors:
+          type: array
+          description: 具体到字段的错误
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+  responses:
+    BadRequest:
+      description: 请求格式错误（JSON 解析失败、multipart 缺 file、参数类型不对、未知参数）
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: 开启鉴权后缺少或错误的令牌
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    PayloadTooLarge:
+      description: 请求体或内联 CSS 超过上限
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnsupportedMediaType:
+      description: Content-Type 不支持，或 Markdown 不是 UTF-8
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unprocessable:
+      description: 主题不存在、lang 不合法、内联 CSS 违反安全规则、mhtml 渲染失败
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TooManyRequests:
+      description: 超过限流
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InternalError:
+      description: 服务内部错误
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: 并发已满且排队超时，或服务未就绪
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Timeout:
+      description: 渲染超时
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
