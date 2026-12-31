@@ -54,12 +54,21 @@ curl -sS -X POST 'http://127.0.0.1:8080/v1/render?theme=enterprise&lang=zh-CN' \
 | `--auth-token` | `MHTML_AUTH_TOKEN` | *(empty)* | Optional Bearer token for `/v1/*` |
 | `--themes-dir` | `MHTML_THEMES_DIR` | *(empty)* | Directory of registered CSS-only external themes |
 | `--cache-dir` | `MHTML_CACHE_DIR` | OS cache dir | Private directory for extracted `mhtml` binary and built-in theme |
+| `--default-lang` | `MHTML_DEFAULT_LANG` | `auto` | Language when the request omits `lang` |
 | `--max-concurrent` | `MHTML_MAX_CONCURRENT` | `NumCPU` | Max concurrent `mhtml` processes |
 | `--render-timeout` | `MHTML_RENDER_TIMEOUT` | `15s` | Per-request render timeout |
 | `--queue-timeout` | `MHTML_QUEUE_TIMEOUT` | `5s` | Max wait for a concurrency slot |
 | `--max-markdown-bytes` | `MHTML_MAX_MARKDOWN_BYTES` | `2097152` (2 MiB) | Max Markdown input size |
 | `--rate-limit` | `MHTML_RATE_LIMIT` | `0` (off) | Optional per-IP req/s limit on `/v1/render` |
 | `--rate-limit-burst` | `MHTML_RATE_LIMIT_BURST` | `10` | Burst size for per-IP rate limiter |
+
+## Page language
+
+The default is `auto`, preserving mhtml's behavior: when a request omits `lang`, mhtml detects Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`), Japanese, or Korean when it has a clear signal, and otherwise uses `en`. Detection is disabled by `enhance=false`, in which case an omitted language becomes `en`.
+
+Set `--default-lang zh-CN` or `MHTML_DEFAULT_LANG=zh-CN` to use a fixed language for every request that omits `lang`. A language supplied by the request always takes priority. Command-line flags override the corresponding environment variables. The server refuses to start if the default language is invalid.
+
+Pages whose effective language is `zh`, `zh-CN`, `zh-SG`, or `zh-Hans` (including `zh-Hans-CN`; case-insensitive) receive Simplified Chinese text for the interactive table and code controls. Other languages, including `zh-TW`, `zh-HK`, `zh-Hant`, `ja`, and `ko`, keep mhtml's original text. This applies to both HTML and JSON responses. If the expected UI text is not found, the server logs a warning with the request ID and returns the original page.
 
 ## Documentation & Licenses
 

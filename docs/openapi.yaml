@@ -248,6 +248,14 @@ components:
       type: string
       pattern: '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$'
       examples: [zh-CN]
+      x-server-default: auto
+      description: |
+        页面语言，写入 <html lang>，也决定交互控件的文字。
+        请求省略时，使用服务端 --default-lang（环境变量 MHTML_DEFAULT_LANG）；服务端默认值为 auto。
+        auto 由 mhtml 自动识别：能明确识别时使用 zh-Hans、zh-Hant、ja 或 ko，否则使用 en；
+        enhance=false 时不自动识别，使用 en。
+        有效语言为 zh、zh-CN、zh-SG、zh-Hans 或 zh-Hans-*（不区分大小写）时，交互控件使用简体中文；
+        zh-TW、zh-HK、zh-Hant、ja、ko 等保持 mhtml 原文。HTML 和 JSON 输出都适用。
     Mermaid:
       type: string
       enum: [auto, "true", "false"]
