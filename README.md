@@ -68,7 +68,7 @@ The default is `auto`, preserving mhtml's behavior: when a request omits `lang`,
 
 Set `--default-lang zh-CN` or `MHTML_DEFAULT_LANG=zh-CN` to use a fixed language for every request that omits `lang`. A language supplied by the request always takes priority. Command-line flags override the corresponding environment variables. The server refuses to start if the default language is invalid.
 
-Pages whose effective language is `zh`, `zh-CN`, `zh-SG`, or `zh-Hans` (including `zh-Hans-CN`; case-insensitive) receive Simplified Chinese text for the interactive table and code controls. Other languages, including `zh-TW`, `zh-HK`, `zh-Hant`, `ja`, and `ko`, keep mhtml's original text. This applies to both HTML and JSON responses. If the expected UI text is not found, the server logs a warning with the request ID and returns the original page.
+Pages whose effective language is `zh`, `zh-CN`, `zh-SG`, or `zh-Hans` (including `zh-Hans-CN`; case-insensitive) receive Simplified Chinese text for the interactive table and code controls, the note alert title (`備註` becomes `备注`), the reading time line (`約 N 分鐘閱讀` becomes `约 N 分钟阅读`), and the default side outline title (`目錄` becomes `目录`). A `toc_title` supplied by the request is kept exactly as written. The default table of contents title `Contents` is not changed. Other languages, including `zh-TW`, `zh-HK`, `zh-Hant`, `ja`, and `ko`, keep mhtml's original text. This applies to both HTML and JSON responses. If the expected UI text is not found, the server logs a warning with the request ID and returns the original page.
 
 ## Documentation & Licenses
 

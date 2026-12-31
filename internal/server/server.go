@@ -303,7 +303,7 @@ func (s *Server) handleRender(w http.ResponseWriter, r *http.Request) {
 	}
 
 	lang := effectivePageLang(res.HTML, opts.render.Lang)
-	localized, locErr := localizeEnhanceUI(res.HTML, lang)
+	localized, locErr := localizeSimplifiedChinese(res.HTML, lang, opts.render.TocTitle != "")
 	if locErr != nil {
 		s.logger.Warn("simplified Chinese UI replacement skipped; returning original page",
 			"request_id", requestIDFromContext(r.Context()),
