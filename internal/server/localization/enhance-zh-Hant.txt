@@ -1,0 +1,7 @@
+{ filter: '篩選表格內容…', rows: function (n, t) { return n === t ? '共 ' + t + ' 列' : '顯示 ' + n + ' / ' + t + ' 列'; },
+        scroll: '← 可左右捲動 →', sort: '排序', resize: '拖曳調整欄寬（雙擊還原）',
+        reset: '還原順序與欄寬', resetDone: '已還原原始順序與欄寬', unsorted: '已還原原始順序',
+        sorted: function (name, up) { return '已依 ' + name + (up ? ' 遞增' : ' 遞減') + '排序'; },
+        moveCol: '拖曳以搬移欄位（Alt+←/→）',
+        colMoved: function (name, n) { return '已將 ' + name + ' 欄移至第 ' + n + ' 欄'; },
+        copy: '複製', copied: '已複製 ✓', table: '表格', exportCsv: '匯出 CSV' }

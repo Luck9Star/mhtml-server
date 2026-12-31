@@ -28,6 +28,7 @@ func main() {
 		listenAddr       string
 		themesDir        string
 		cacheDir         string
+		defaultLang      string
 		authToken        string
 		maxConcurrent    int
 		renderTimeout    time.Duration
@@ -48,6 +49,7 @@ func main() {
 	flag.Int64Var(&maxMarkdownBytes, "max-markdown-bytes", envInt64("MHTML_MAX_MARKDOWN_BYTES", server.DefaultMaxMarkdownBytes), "Maximum Markdown input size in bytes (env: MHTML_MAX_MARKDOWN_BYTES)")
 	flag.Float64Var(&rateLimitRPS, "rate-limit", envFloat("MHTML_RATE_LIMIT", 0), "Optional per-IP requests/sec limit on /v1/render; 0 disables (env: MHTML_RATE_LIMIT)")
 	flag.IntVar(&rateLimitBurst, "rate-limit-burst", envInt("MHTML_RATE_LIMIT_BURST", 10), "Burst size for per-IP rate limiter (env: MHTML_RATE_LIMIT_BURST)")
+	flag.StringVar(&defaultLang, "default-lang", envStr("MHTML_DEFAULT_LANG", "auto"), "Language used when a request omits lang; auto detects the document language (env: MHTML_DEFAULT_LANG)")
 	flag.BoolVar(&showVersion, "version", false, "Print version and exit")
 	flag.Parse()
 
@@ -57,6 +59,11 @@ func main() {
 	}
 
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+
+	if err := server.ValidateDefaultLang(defaultLang); err != nil {
+		logger.Error("invalid configuration", "error", err)
+		os.Exit(1)
+	}
 
 	binInfo, err := mhtmlbin.Extract(cacheDir)
 	if err != nil {
@@ -88,6 +95,7 @@ func main() {
 	srv := server.New(binInfo, themeMgr, rend, server.Config{
 		ServerVersion:    version,
 		AuthToken:        authToken,
+		DefaultLang:      defaultLang,
 		MaxMarkdownBytes: maxMarkdownBytes,
 		RateLimitRPS:     rateLimitRPS,
 		RateLimitBurst:   rateLimitBurst,

@@ -40,6 +40,7 @@ var (
 type Config struct {
 	ServerVersion    string
 	AuthToken        string
+	DefaultLang      string // empty or auto: mhtml detects the language
 	MaxMarkdownBytes int64
 	RateLimitRPS     float64 // 0 disables rate limiting
 	RateLimitBurst   int
@@ -292,10 +293,25 @@ func (s *Server) handleRender(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if opts.render.Lang == "" && s.cfg.DefaultLang != "" && !strings.EqualFold(s.cfg.DefaultLang, "auto") {
+		opts.render.Lang = s.cfg.DefaultLang
+	}
 	res, err := s.renderer.Render(r.Context(), markdown, opts.render)
 	if err != nil {
 		s.handleRenderError(w, r, err)
 		return
+	}
+
+	lang := effectivePageLang(res.HTML, opts.render.Lang)
+	localized, locErr := localizeEnhanceUI(res.HTML, lang)
+	if locErr != nil {
+		s.logger.Warn("simplified Chinese UI replacement skipped; returning original page",
+			"request_id", requestIDFromContext(r.Context()),
+			"lang", lang,
+			"mhtml_version", res.MHTMLVersion,
+			"error", locErr)
+	} else {
+		res.HTML = localized
 	}
 
 	if opts.output == "json" {
