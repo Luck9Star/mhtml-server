@@ -255,6 +255,8 @@ components:
         auto 由 mhtml 自动识别：能明确识别时使用 zh-Hans、zh-Hant、ja 或 ko，否则使用 en；
         enhance=false 时不自动识别，使用 en。
         有效语言为 zh、zh-CN、zh-SG、zh-Hans 或 zh-Hans-*（不区分大小写）时，交互控件使用简体中文；
+        同时把提示块标题「備註」改为「备注」、阅读时间「約 N 分鐘閱讀」改为「约 N 分钟阅读」、
+        未指定 toc_title 时的侧边目录标题「目錄」改为「目录」；请求里指定的 toc_title 保持原样。
         zh-TW、zh-HK、zh-Hant、ja、ko 等保持 mhtml 原文。HTML 和 JSON 输出都适用。
     Mermaid:
       type: string

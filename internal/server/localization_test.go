@@ -162,9 +162,9 @@ func TestLocalizationRenderedLanguages(t *testing.T) {
 					}
 				}
 				raw := rawLocalization(t, srv, lang, localizationTable)
-				want := bytes.Replace(raw, traditionalDictionary, simplifiedDictionary, 1)
+				want := simplifiedExpectation(t, raw)
 				if !bytes.Equal(got, want) {
-					t.Error("output differs from replacing only the dictionary in raw mhtml output")
+					t.Error("output differs from the pinned Simplified Chinese replacements in raw mhtml output")
 				}
 			})
 		}
@@ -293,8 +293,11 @@ func TestDefaultLanguageAndDisabledEnhance(t *testing.T) {
 	check(renderLocalization(t, fixed, "en", "html", english), "en", false)
 
 	plain := renderLocalization(t, auto, "zh-CN", "html", "Hello")
-	if !bytes.Equal(plain, rawLocalization(t, auto, "zh-CN", "Hello")) {
-		t.Error("page without enhance script changed")
+	if bytes.Contains(plain, enhanceScriptOpen) {
+		t.Fatal("plain page unexpectedly has the enhance script")
+	}
+	if !bytes.Equal(plain, simplifiedExpectation(t, rawLocalization(t, auto, "zh-CN", "Hello"))) {
+		t.Error("page without enhance script: unexpected change")
 	}
 
 	req := httptest.NewRequest(http.MethodPost, "/v1/render?theme=dark&lang=zh-CN&enhance=false", strings.NewReader(localizationTable))
@@ -316,4 +319,26 @@ func TestDefaultLanguageAndDisabledEnhance(t *testing.T) {
 	if err := ValidateDefaultLang("../invalid"); err == nil {
 		t.Error("expected invalid default language to fail")
 	}
+}
+
+// simplifiedExpectation applies every pinned Simplified Chinese replacement to
+// raw mhtml output, and fails if a pinned mhtml 0.8.0 string is missing.
+func simplifiedExpectation(t *testing.T, raw []byte) []byte {
+	t.Helper()
+	want := raw
+	if bytes.Contains(raw, enhanceScriptOpen) {
+		if n := bytes.Count(raw, traditionalDictionary); n != 1 {
+			t.Fatalf("pinned dictionary found %d times", n)
+		}
+		want = bytes.Replace(want, traditionalDictionary, simplifiedDictionary, 1)
+	}
+	if bytes.Contains(raw, enhanceStyleOpen) {
+		if n := bytes.Count(raw, alertNoteTraditional); n != 1 {
+			t.Fatalf("pinned note alert title found %d times", n)
+		}
+		want = bytes.Replace(want, alertNoteTraditional, alertNoteSimplified, 1)
+	}
+	want = bytes.Replace(want, outlineTitleTraditional, outlineTitleSimplified, 1)
+	want = readingTimeTraditional.ReplaceAll(want, readingTimeSimplified)
+	return want
 }
