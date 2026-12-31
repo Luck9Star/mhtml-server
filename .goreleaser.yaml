@@ -1,0 +1,68 @@
+version: 2
+
+project_name: mhtml-server
+
+builds:
+  - id: mhtml-server
+    main: ./cmd/mhtml-server
+    binary: mhtml-server
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - id: default
+    ids:
+      - mhtml-server
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - THIRD_PARTY_NOTICES
+      - README.md
+      - docs/openapi.yaml
+
+nfpms:
+  - id: linux-packages
+    package_name: mhtml-server
+    ids:
+      - mhtml-server
+    homepage: https://github.com/Luck9Star/mhtml-server
+    maintainer: Ethan Yang (Luck9Star)
+    description: HTTP server wrapper for mhtml (Markdown to self-contained HTML)
+    license: MIT
+    formats:
+      - deb
+      - rpm
+    bindir: /usr/bin
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/mhtml-server/LICENSE
+      - src: THIRD_PARTY_NOTICES
+        dst: /usr/share/doc/mhtml-server/THIRD_PARTY_NOTICES
+      - src: docs/openapi.yaml
+        dst: /usr/share/doc/mhtml-server/openapi.yaml
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot-{{ .ShortCommit }}"
+
+# Release publishing is disabled; CI uploads artifacts only until an official release is approved.
+release:
+  disable: true

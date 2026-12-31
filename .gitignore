@@ -1,8 +1,8 @@
 # Build outputs
 /bin/
 /dist/
-mhtml-server
-mhtml-server.exe
+/mhtml-server
+/mhtml-server.exe
 
 # Downloaded / embedded mhtml binaries (fetched at build time by scripts/fetch-mhtml.sh)
 internal/mhtmlbin/bins/*.gz

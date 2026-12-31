@@ -1,0 +1,398 @@
+/* mhtml 企业主题（enterprise）
+ *
+ * 浅色为主；系统/浏览器为深色时，通过 @media (prefers-color-scheme: dark) 自动切换。
+ * 只用 CSS，不含脚本、外部字体或远程资源。
+ * 设计依据：ui-ux-pro-max-skill（B2B Service 配色、Minimalism & Swiss 风格、对比度与排版规则）。
+ */
+
+/* ---------- 字体与版式 ---------- */
+:root {
+  --mhtml-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei",
+    "Helvetica Neue", Arial, sans-serif;
+  --mhtml-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    "Noto Sans Mono CJK SC", "Microsoft YaHei", monospace;
+  --mhtml-font-size: 16px;
+  --mhtml-line-height: 1.75;
+  --mhtml-max-width: 880px;
+  --mhtml-wide-width: 1120px;
+  --mhtml-radius: 6px;
+}
+
+/* ---------- 浅色配色 ---------- */
+:root {
+  color-scheme: light;
+  --mhtml-bg: #ffffff;
+  --mhtml-fg: #0f172a;
+  --mhtml-muted: #475569;
+  --mhtml-border: #cbd5e1;
+  --mhtml-accent: #0369a1;
+  --mhtml-code-bg: #f8fafc;
+  --mhtml-code-fg: #0f172a;
+  --mhtml-inline-code-bg: #f1f5f9;
+  --mhtml-quote-border: #94a3b8;
+  --mhtml-table-stripe: #f8fafc;
+  --mhtml-mark: #fef3c7;
+  --mhtml-note: #0369a1;
+  --mhtml-tip: #15803d;
+  --mhtml-important: #6d28d9;
+  --mhtml-warning: #b45309;
+  --mhtml-caution: #b91c1c;
+
+  --ent-heading: #0f172a;
+  --ent-thead-bg: #f1f5f9;
+  --ent-thead-fg: #0f172a;
+  --ent-grid: #cbd5e1;
+  --ent-surface: #f8fafc;
+  --ent-code-border: #cbd5e1;
+}
+
+/* ---------- 深色配色（跟随系统） ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --mhtml-bg: #0f172a;
+    --mhtml-fg: #e2e8f0;
+    --mhtml-muted: #a8b4c4;
+    --mhtml-border: #475569;
+    --mhtml-accent: #7dd3fc;
+    --mhtml-code-bg: #111c31;
+    --mhtml-code-fg: #e2e8f0;
+    --mhtml-inline-code-bg: #1e293b;
+    --mhtml-quote-border: #64748b;
+    --mhtml-table-stripe: #131f35;
+    --mhtml-mark: #713f12;
+    --mhtml-note: #7dd3fc;
+    --mhtml-tip: #86efac;
+    --mhtml-important: #c4b5fd;
+    --mhtml-warning: #fcd34d;
+    --mhtml-caution: #fca5a5;
+
+    --ent-heading: #f1f5f9;
+    --ent-thead-bg: #1e293b;
+    --ent-thead-fg: #f1f5f9;
+    --ent-grid: #475569;
+    --ent-surface: #131f35;
+    --ent-code-border: #334155;
+  }
+}
+
+/* ---------- 正文 ---------- */
+body {
+  font-feature-settings: "kern" 1;
+  -webkit-font-smoothing: antialiased;
+}
+.markdown-body.is-cjk {
+  --mhtml-line-height: 1.85;
+}
+.markdown-body.is-cjk :is(p, li, td, dd, blockquote) { letter-spacing: 0.01em; }
+.markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--ent-heading);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+strong { font-weight: 650; }
+
+/* 页面标题：去掉渐变色条，改用稳重的海军蓝下边线 */
+.markdown-body > h1:first-child,
+.markdown-body > h1.doc-title {
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid var(--ent-heading);
+  background: none;
+  font-weight: 700;
+}
+h1 .title-sub { color: var(--mhtml-muted); font-weight: 450; }
+
+.markdown-body h2 {
+  margin-top: 2.4em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--mhtml-border);
+  font-size: 1.45em;
+}
+.markdown-body h3 {
+  margin-top: 1.8em;
+  padding-left: 0.65em;
+  border-left: 3px solid var(--mhtml-accent);
+  font-size: 1.2em;
+}
+.markdown-body h4 { font-size: 1.05em; }
+.markdown-body h5 { font-size: 1em; color: var(--mhtml-muted); }
+.markdown-body h6 { font-size: 0.95em; }
+
+/* 链接：默认带下划线，便于辨认（不只靠颜色） */
+.markdown-body a:not(.h-anchor) { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--mhtml-accent) 45%, transparent); }
+.markdown-body a:not(.h-anchor):hover { text-decoration-color: var(--mhtml-accent); }
+nav.toc a, nav.toc-side a, .footnote-definition a { text-decoration: none !important; }
+nav.toc a:hover, .footnote-definition a:hover { text-decoration: underline !important; }
+:where(a, button, summary, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--mhtml-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+sup.footnote-reference a { text-decoration: none !important; font-weight: 600; }
+.footnote-definition { border-top: 0; }
+.markdown-body > .footnote-definition:first-of-type { border-top: 1px solid var(--mhtml-border); padding-top: 1em; }
+
+hr {
+  height: 1px;
+  background: var(--mhtml-border);
+}
+
+img { border: 1px solid var(--mhtml-border); border-radius: var(--mhtml-radius); }
+
+/* ---------- 列表 ---------- */
+li::marker { color: var(--mhtml-accent); font-weight: 600; }
+li + li { margin-top: 0.3em; }
+ul.kv { background: var(--ent-surface); border-color: var(--ent-grid); }
+ul.kv > li + li { border-top-color: var(--ent-grid); }
+.kv-key { color: var(--mhtml-muted); }
+dt { color: var(--ent-heading); }
+li > input[type="checkbox"] { accent-color: var(--mhtml-accent); }
+
+/* ---------- 引用 ---------- */
+.markdown-body blockquote {
+  padding: 0.7em 1.1em;
+  color: var(--mhtml-fg);
+  background: var(--ent-surface);
+  border-left: 4px solid var(--mhtml-quote-border);
+  border-radius: 0 var(--mhtml-radius) var(--mhtml-radius) 0;
+}
+.markdown-body blockquote { color: color-mix(in srgb, var(--mhtml-fg) 88%, var(--mhtml-muted)); }
+.markdown-body blockquote blockquote { margin-top: 0.6em; background: color-mix(in srgb, var(--mhtml-fg) 4%, var(--mhtml-bg)); }
+
+/* ---------- 提示块（Alerts） ---------- */
+.markdown-body blockquote[class^="markdown-alert-"] {
+  color: var(--mhtml-fg);
+  padding: 0.8em 1.1em 0.85em;
+  background: color-mix(in srgb, var(--alert) 7%, var(--mhtml-bg));
+  border: 1px solid color-mix(in srgb, var(--alert) 30%, var(--mhtml-bg));
+  border-left: 4px solid var(--alert);
+}
+blockquote[class^="markdown-alert-"]::before {
+  margin-bottom: 0.35em;
+  font-size: 0.95em;
+  letter-spacing: 0.02em;
+}
+/* 简体中文标题（内置为繁体），不用表情符号 */
+.is-cjk .markdown-alert-note, .markdown-alert-note { --alert-title: "说明"; }
+.is-cjk .markdown-alert-tip, .markdown-alert-tip { --alert-title: "提示"; }
+.is-cjk .markdown-alert-important, .markdown-alert-important { --alert-title: "重要"; }
+.is-cjk .markdown-alert-warning, .markdown-alert-warning { --alert-title: "警告"; }
+.is-cjk .markdown-alert-caution, .markdown-alert-caution { --alert-title: "危险"; }
+blockquote[class^="markdown-alert-"]::before {
+  padding-left: 0.1em;
+}
+
+/* ---------- 表格 ---------- */
+.table-wrap {
+  border: 1px solid var(--ent-grid);
+  border-radius: var(--mhtml-radius);
+  background: var(--mhtml-bg);
+}
+.table-wrap :is(th, td) {
+  border-bottom: 1px solid var(--ent-grid);
+  line-height: 1.6;
+}
+.table-wrap :is(th, td) + :is(th, td) { border-left: 1px solid var(--ent-grid); }
+.table-wrap thead th {
+  background: var(--ent-thead-bg);
+  color: var(--ent-thead-fg);
+  font-weight: 650;
+  border-bottom: 2px solid var(--ent-grid);
+}
+.table-wrap tbody tr:nth-child(even) { background: var(--mhtml-table-stripe); }
+.table-wrap tbody tr:hover { background: color-mix(in srgb, var(--mhtml-accent) 8%, var(--mhtml-bg)); }
+.table-wrap td { font-variant-numeric: tabular-nums; }
+.table-wrap.compact :is(th, td) { padding: 0.5em 0.85em; }
+
+/* 未启用自适应排版时的普通表格 */
+.markdown-body > table {
+  border: 1px solid var(--ent-grid);
+}
+.markdown-body > table :is(th, td) { border-color: var(--ent-grid); }
+.markdown-body > table th { background: var(--ent-thead-bg); color: var(--ent-thead-fg); }
+
+/* 表格按内容分配列宽，短内容保持完整，超宽时仅在表格内滚动 */
+@media screen {
+  .markdown-body .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .markdown-body .table-wrap:not(.stackable):not(.is-resized) {
+    width: fit-content;
+  }
+  .markdown-body .table-wrap:not(.is-resized) > table {
+    width: max-content;
+    max-width: 100%;
+    table-layout: auto;
+  }
+  .markdown-body table:not(.table-wrap > table) {
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .markdown-body table :is(th, td),
+  .markdown-body .table-wrap.is-resized :is(th, td),
+  .markdown-body table :is(th, td) :is(li, p, a, strong, em, del, code, kbd, samp, mark) {
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+  .markdown-body table :is(th, td) :not(pre) > code {
+    white-space: nowrap;
+  }
+  /* 非短表格中，为可换行文本列保留一定宽度，避免长链接或长代码挤窄说明 */
+  .markdown-body :where(
+    .table-wrap:not(.nowrap):not(.wide):not(.is-resized)
+    > table > tbody > tr > td + td:not(:has(code))
+  ) {
+    min-width: 7em;
+  }
+  @container (width < 34rem) {
+    .markdown-body .table-wrap.stackable.has-labels:not(.is-resized) > table {
+      width: auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .markdown-body .table-wrap.stackable.has-labels :is(tbody, td) {
+      width: auto;
+      min-width: 0;
+    }
+  }
+}
+
+/* ---------- 代码 ---------- */
+:not(pre) > code {
+  padding: 0.1em 0.38em;
+  color: color-mix(in srgb, var(--mhtml-accent) 70%, var(--mhtml-fg));
+  background: var(--mhtml-inline-code-bg);
+  border: 1px solid var(--ent-code-border);
+  border-radius: 4px;
+}
+pre {
+  background: var(--mhtml-code-bg);
+  border: 1px solid var(--ent-code-border);
+  border-radius: var(--mhtml-radius);
+  line-height: 1.6;
+}
+.code-block > pre { padding-top: 2.2em; }
+.code-block .code-lang {
+  color: var(--mhtml-muted);
+  letter-spacing: 0.08em;
+}
+.code-block::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1.9em;
+  border-bottom: 1px solid var(--ent-code-border);
+  border-radius: var(--mhtml-radius) var(--mhtml-radius) 0 0;
+  background: color-mix(in srgb, var(--mhtml-fg) 3%, var(--mhtml-code-bg));
+  pointer-events: none;
+}
+.code-block .code-lang, .code-block .code-copy { z-index: 1; }
+kbd {
+  background: var(--ent-surface);
+  border-color: var(--mhtml-border);
+  color: var(--mhtml-fg);
+}
+
+/* 浅色代码高亮：替换内置 GitHub 配色中对比度不足的注释色等 */
+.hl-comment { color: #64748b; font-style: italic; }
+.hl-keyword, .hl-storage, .hl-storage.hl-type, .hl-keyword.hl-operator, .hl-support.hl-constant { color: #a21caf; }
+.hl-constant, .hl-constant.hl-language, .hl-constant.hl-numeric, .hl-support.hl-type,
+.hl-support.hl-class, .hl-support.hl-function, .hl-variable { color: #0369a1; }
+.hl-string, .hl-constant.hl-character, .hl-string .hl-punctuation,
+.hl-meta.hl-tag .hl-string.hl-quoted { color: #0f5f3a; }
+.hl-entity.hl-name.hl-function, .hl-entity { color: #6d28d9; }
+.hl-entity.hl-name.hl-tag, .hl-meta.hl-selector { color: #0f5f3a; }
+.hl-variable.hl-language, .hl-entity.hl-name.hl-exception { color: #b45309; }
+.hl-entity.hl-name.hl-section { color: #0f172a; font-weight: 650; }
+.hl-markup.hl-changed { color: #b45309; }
+
+@media (prefers-color-scheme: dark) {
+  /* 深色代码高亮：覆盖浅色 GitHub 配色（自定义主题始终以内置浅色高亮为底） */
+  .hl-comment { color: #94a3b8; }
+  .hl-keyword, .hl-storage, .hl-storage.hl-type, .hl-keyword.hl-operator, .hl-support.hl-constant,
+  .hl-keyword.hl-other.hl-special-method, .hl-meta.hl-selector { color: #d8b4fe; }
+  .hl-constant, .hl-constant.hl-language, .hl-constant.hl-numeric, .hl-support.hl-type,
+  .hl-support.hl-class, .hl-none, .hl-entity.hl-name.hl-class, .hl-entity.hl-name.hl-type.hl-class,
+  .hl-entity.hl-name, .hl-meta.hl-class, .hl-entity.hl-other.hl-attribute-name,
+  .hl-entity.hl-other.hl-attribute-name.hl-class, .hl-constant.hl-other.hl-unit { color: #fcd34d; }
+  .hl-support.hl-function, .hl-entity.hl-name.hl-function, .hl-meta.hl-require,
+  .hl-support.hl-function.hl-any-method, .hl-support.hl-type.hl-property-name,
+  .hl-support.hl-constant.hl-property-value, .hl-keyword.hl-other.hl-special-method.hl-ruby.hl-gem { color: #7dd3fc; }
+  .hl-string, .hl-constant.hl-character, .hl-string .hl-punctuation, .hl-string.hl-regexp,
+  .hl-string.hl-regexp .hl-constant.hl-character, .hl-string.hl-regexp .hl-punctuation,
+  .hl-meta.hl-tag .hl-string.hl-quoted, .hl-meta.hl-tag .hl-string .hl-punctuation,
+  .hl-meta.hl-tag .hl-string.hl-quoted .hl-constant.hl-character.hl-entity,
+  .hl-markup.hl-raw.hl-inline, .hl-meta.hl-link, .hl-markup.hl-quote { color: #86efac; }
+  .hl-variable, .hl-variable.hl-other.hl-property, .hl-variable.hl-parameter.hl-function,
+  .hl-variable.hl-other.hl-block.hl-ruby, .hl-constant.hl-character.hl-entity,
+  .hl-punctuation.hl-definition.hl-tag, .hl-string .hl-source, .hl-text .hl-source { color: #e2e8f0; }
+  .hl-entity, .hl-entity.hl-other.hl-inherited-class, .hl-entity.hl-name.hl-type { color: #c4b5fd; }
+  .hl-entity.hl-name.hl-tag, .hl-meta.hl-selector .hl-entity, .hl-entity.hl-name.hl-tag.hl-css { color: #fca5a5; }
+  .hl-variable.hl-language, .hl-entity.hl-name.hl-exception, .hl-markup.hl-changed { color: #fdba74; }
+  .hl-constant.hl-other.hl-symbol { color: #f0abfc; }
+  .hl-entity.hl-name.hl-section, .hl-markup.hl-heading { color: #f1f5f9; }
+  .hl-meta.hl-diff, .hl-meta.hl-diff.hl-header { color: #a8b4c4; }
+  .hl-markup.hl-inserted { color: #86efac; background-color: rgb(34 197 94 / 0.15); }
+  .hl-markup.hl-deleted { color: #fca5a5; background-color: rgb(239 68 68 / 0.15); }
+  .hl-invalid { color: #fca5a5; }
+}
+
+/* ---------- 目录 ---------- */
+nav.toc:not(.toc-side) {
+  padding: 0.9em 1.25em 1em;
+  background: var(--ent-surface);
+  border: 1px solid var(--ent-grid);
+  border-top: 1px solid var(--ent-grid);
+  border-radius: var(--mhtml-radius);
+}
+nav.toc:not(.toc-side) > strong {
+  margin-bottom: 0.4em;
+  color: var(--ent-heading);
+  font-size: 0.95em;
+  letter-spacing: 0.04em;
+}
+nav.toc li { margin: 0.2em 0; }
+nav.toc a { color: var(--mhtml-fg); }
+nav.toc a:hover { color: var(--mhtml-accent); }
+nav.toc ul ul a { color: var(--mhtml-muted); }
+
+nav.toc-side > strong { color: var(--mhtml-muted); letter-spacing: 0.1em; }
+nav.toc-side a { border-left-color: var(--mhtml-border); }
+nav.toc-side a[aria-current="true"] { background: color-mix(in srgb, var(--mhtml-accent) 10%, transparent); }
+
+/* ---------- 数学公式 ---------- */
+math { color: var(--mhtml-fg); }
+math[display="block"] {
+  padding: 0.8em 1em;
+  overflow-x: auto;
+  background: var(--ent-surface);
+  border: 1px solid var(--ent-grid);
+  border-radius: var(--mhtml-radius);
+}
+.math-error { color: var(--mhtml-caution); }
+
+/* ---------- Mermaid ---------- */
+.mermaid-diagram {
+  padding: 1em;
+  background: var(--mhtml-bg);
+  border: 1px solid var(--ent-grid);
+  border-radius: var(--mhtml-radius);
+}
+.mermaid-diagram .ondine {
+  --ondine-surface: var(--ent-surface);
+  --ondine-surface-alt: var(--ent-thead-bg);
+}
+
+/* ---------- 折叠块 ---------- */
+details { background: var(--ent-surface); border-color: var(--ent-grid); }
+summary { color: var(--ent-heading); }
+
+/* ---------- 打印 ---------- */
+@media print {
+  .markdown-body a:not(.h-anchor) { text-decoration: underline; }
+}
